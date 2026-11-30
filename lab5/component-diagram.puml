@@ -1,0 +1,71 @@
+@startuml
+title Архітектура онлайн-магазину — Component Diagram
+
+top to bottom direction
+
+skinparam componentStyle uml2
+skinparam linetype ortho
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam nodesep 45
+skinparam ranksep 55
+
+actor "Покупець" as Buyer
+actor "Адміністратор" as Admin
+
+rectangle "Межа системи: Онлайн-магазин" {
+
+    component "User Interface\n(UI)" as UI
+
+    interface "IAPI" as IAPI
+    component "API / Backend" as API
+
+    package "Бізнес-сервіси" {
+        component "Catalog Service" as Catalog
+        component "Order Service" as Order
+        component "Payment Service" as Payment
+    }
+
+    interface "ICatalog" as ICatalog
+    interface "IOrder" as IOrder
+    interface "IPayment" as IPayment
+
+    interface "IDataAccess" as IDataAccess
+    component "Data Access" as DA
+    database "Database" as DB
+}
+
+interface "IExternalPayment" as IExternalPayment
+cloud "Зовнішній платіжний сервіс" as ExternalPayment
+
+' Взаємодія користувачів з інтерфейсом
+Buyer --> UI
+Admin --> UI
+
+' Інтерфейс користувача та Backend
+UI ..> IAPI : requires
+IAPI -- API : provides
+
+' Backend використовує бізнес-сервіси
+API ..> ICatalog : requires
+ICatalog -- Catalog : provides
+
+API ..> IOrder : requires
+IOrder -- Order : provides
+
+API ..> IPayment : requires
+IPayment -- Payment : provides
+
+' Бізнес-сервіси використовують Data Access
+Catalog ..> IDataAccess : requires
+Order ..> IDataAccess : requires
+Payment ..> IDataAccess : requires
+
+IDataAccess -- DA : provides
+DA --> DB : читання / запис
+
+' Зовнішня платіжна система
+Payment ..> IExternalPayment : requires
+IExternalPayment -- ExternalPayment : provides
+
+@enduml
